@@ -27,13 +27,13 @@ func TestParseCustomOperators(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			p.operators[symbol] = operatorInfo{precedence: 40, rightAssociative: true}
+			p.operators[symbol] = operatorInfo{precedence: powerPrecedence, rightAssociative: true}
 			for _, tt := range []struct {
 				input string
 				want  contracts.Expression[int]
 			}{
 				{"2" + string(symbol) + "3" + string(symbol) + "2", binary(symbol, number(2), binary(symbol, number(3), number(2)))},
-				{"-2" + string(symbol) + "2", binary(operators.Subtract, number(0), binary(symbol, number(2), number(2)))},
+				{"-2" + string(symbol) + "2", binary(symbol, number(-2), number(2))},
 				{"(-2)" + string(symbol) + "2", binary(symbol, number(-2), number(2))},
 				{"2" + string(symbol) + "-3", binary(symbol, number(2), number(-3))},
 				{"2*3" + string(symbol) + "2", binary(operators.Multiply, number(2), binary(symbol, number(3), number(2)))},
@@ -121,21 +121,21 @@ func TestParseRequiresBothCommandAndPrecedence(t *testing.T) {
 	t.Parallel()
 
 	available := commands.New[int]()
-	available["^"] = nil
+	available["**"] = nil
 
 	withoutPrecedence, err := New[int](available)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := withoutPrecedence.Parse("2^3"); err == nil {
+	if _, err := withoutPrecedence.Parse("2**3"); err == nil {
 		t.Fatal("expected missing precedence error")
 	}
 
 	withoutCommand := newTestParser[int](t)
 
-	withoutCommand.operators["^"] = operatorInfo{precedence: 40, rightAssociative: true}
-	if _, err := withoutCommand.Parse("2^3"); err == nil {
+	withoutCommand.operators["**"] = operatorInfo{precedence: 40, rightAssociative: true}
+	if _, err := withoutCommand.Parse("2**3"); err == nil {
 		t.Fatal("a precedence must not enable an unavailable command")
 	}
 }

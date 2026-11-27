@@ -9,8 +9,6 @@ import (
 	"github.com/DKhorkov/calculator/internal/operators"
 )
 
-const prefixPrecedence = 30
-
 // prattParser хранит состояние одного разбора выражения.
 // Токены читаются слева направо; вложенность узлов дерева определяется
 // приоритетом и ассоциативностью операторов, описанными в operatorInfo.
@@ -125,7 +123,7 @@ func (p *prattParser[T]) parseUnary(tok token) (contracts.Expression[T], error) 
 	p.index++
 
 	// Сворачиваем отрицательный литерал, чтобы, например, -128 помещалось в int8.
-	// Более сильный оператор запрещает свёртку: -2^2 должно остаться 0-(2^2).
+	// Свёртка допустима, только если следующий оператор слабее унарного знака.
 	kind := reflect.TypeFor[T]().Kind()
 	unsigned := kind >= reflect.Uint && kind <= reflect.Uintptr
 
