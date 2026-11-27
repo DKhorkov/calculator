@@ -7,4 +7,5 @@ const (
 	Subtract Operator = "-"
 	Multiply Operator = "*"
 	Divide   Operator = "/"
+	Power    Operator = "^"
 )

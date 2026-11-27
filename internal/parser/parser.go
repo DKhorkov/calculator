@@ -13,6 +13,7 @@ import (
 const (
 	sumPrecedence     = 10
 	productPrecedence = 20
+	powerPrecedence   = 30
 
 	firstDigit       = '0'
 	lastDigit        = '9'
@@ -58,6 +59,7 @@ func New[T contracts.Number](
 		operators.Subtract: {precedence: sumPrecedence, rightAssociative: false},
 		operators.Multiply: {precedence: productPrecedence, rightAssociative: false},
 		operators.Divide:   {precedence: productPrecedence, rightAssociative: false},
+		operators.Power:    {precedence: powerPrecedence, rightAssociative: true},
 	}
 
 	p := &Parser[T]{

@@ -13,5 +13,6 @@ func New[T contracts.Number]() Map[T] {
 		operators.Subtract: Subtract[T]{},
 		operators.Multiply: Multiply[T]{},
 		operators.Divide:   Divide[T]{},
+		operators.Power:    Power[T]{},
 	}
 }

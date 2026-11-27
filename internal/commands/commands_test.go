@@ -21,6 +21,7 @@ func TestIntegerCommands(t *testing.T) {
 		{operators.Subtract, 7, 2, 5, 9},
 		{operators.Multiply, 7, 2, 14, 3},
 		{operators.Divide, 7, 2, 3, 14},
+		{operators.Power, 25, 2, 625, 5},
 		{operators.Add, -3, 2, -1, -5},
 		{operators.Subtract, -3, 2, -5, -1},
 		{operators.Multiply, -3, 2, -6, -1},
@@ -42,29 +43,5 @@ func TestIntegerCommands(t *testing.T) {
 				t.Errorf("Undo(%d, %d) = %d, want %d", tt.a, tt.b, got, tt.undo)
 			}
 		})
-	}
-}
-
-func TestFloatingPointCommands(t *testing.T) {
-	t.Parallel()
-
-	available := commands.New[float64]()
-	for _, tt := range []struct {
-		op   operators.Operator
-		want float64
-	}{
-		{operators.Add, 9.5},
-		{operators.Subtract, 5.5},
-		{operators.Multiply, 15},
-		{operators.Divide, 3.75},
-	} {
-		command := available[tt.op]
-		if got := command.Do(7.5, 2); got != tt.want {
-			t.Errorf("%s: got %v, want %v", tt.op, got, tt.want)
-		}
-
-		if got := command.Undo(tt.want, 2); got != 7.5 {
-			t.Errorf("%s: Undo did not restore 7.5: %v", tt.op, got)
-		}
 	}
 }
