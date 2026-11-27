@@ -1,0 +1,218 @@
+version: '2'
+linters:
+  enable:
+  - copyloopvar
+  - dogsled
+  - dupl
+  - errcheck
+  - errorlint
+  - funlen
+  - gocheckcompilerdirectives
+  - gochecknoinits
+  - goconst
+  - gocritic
+  - gocyclo
+  - godox
+  - goprintffuncname
+  - gosec
+  - govet
+  - ineffassign
+  - intrange
+  - lll
+  - misspell
+  - mnd
+  - nakedret
+  - nolintlint
+  - revive
+  - staticcheck
+  - testifylint
+  - unconvert
+  - unparam
+  - unused
+  - whitespace
+  - asasalint
+  - asciicheck
+  - bidichk
+  - cyclop
+  - decorder
+  - dupword
+  - durationcheck
+  - embeddedstructfieldcheck
+  - err113
+  - errname
+  - exhaustive
+  - exhaustruct_v5
+  - exptostd
+  - fatcontext
+  - forbidigo
+  - forcetypeassert
+  - funcorder
+  - gochecknoglobals
+  - gochecksumtype
+  - gocognit
+  - godoclint
+  - godot
+  - goheader
+  - gomoddirectives
+  - gosmopolitan
+  - grouper
+  - iface
+  - inamedparam
+  - interfacebloat
+  - iotamixing
+  - ireturn
+  - maintidx
+  - makezero
+  - mirror
+  - modernize
+  - nestif
+  - nilerr
+  - nilnesserr
+  - nilnil
+  - nlreturn
+  - nonamedreturns
+  - paralleltest
+  - perfsprint
+  - prealloc
+  - predeclared
+  - reassign
+  - recvcheck
+  - testableexamples
+  - testpackage
+  - thelper
+  - tparallel
+  - usestdlibvars
+  - usetesting
+  - wastedassign
+  - wsl_v5
+  settings:
+    dupl:
+      threshold: 100
+    funlen:
+      lines: -1
+      statements: 50
+    goconst:
+      min-len: 2
+      min-occurrences: 3
+    gocritic:
+      enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - style
+      disabled-checks:
+      - dupImport
+      - ifElseChain
+      - octalLiteral
+      - whyNoLint
+      - hugeParam
+      - sloppyReassign
+      - importShadow
+    gocyclo:
+      min-complexity: 15
+    godox:
+      keywords:
+      - FIXME
+    mnd:
+      checks:
+      - argument
+      - case
+      - condition
+      - return
+      ignored-numbers:
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      ignored-functions:
+      - strings.SplitN
+    govet:
+      enable:
+      - nilness
+      - shadow
+    errorlint:
+      asserts: false
+    lll:
+      line-length: 140
+    misspell:
+      locale: US
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+      - name: indent-error-flow
+      - name: unexported-return
+        disabled: true
+      - name: unused-parameter
+      - name: unused-receiver
+    cyclop:
+      max-complexity: 15
+    # Числовые методы возвращают параметр типа T.
+    ireturn:
+      allow:
+      - anon
+      - error
+      - empty
+      - stdlib
+      - generic
+    # Ветка default обрабатывает остальные значения ошибкой.
+    exhaustive:
+      default-signifies-exhaustive: true
+  exclusions:
+    presets:
+    - comments
+    - std-error-handling
+    - common-false-positives
+    - legacy
+    rules:
+    - path: _test\.go$
+      linters:
+      - dupl
+      - mnd
+      - lll
+      - thelper
+      - exhaustruct_v5
+      - err113
+      - govet
+      - maintidx
+      - gosmopolitan
+      - gosec
+      - forcetypeassert
+      - testifylint
+      - gocognit
+      - gocyclo
+      - cyclop
+      - nestif
+      - gochecknoglobals
+      - goconst
+      - revive
+    # Тесты правил Пратта обращаются к закрытой таблице операторов.
+    - path: "^internal/parser/.*_test\\.go$"
+      linters:
+      - testpackage
+    generated: strict
+formatters:
+  enable:
+  - gofmt
+  - goimports
+  - gci
+  - gofumpt
+  - golines
+  settings:
+    gofmt:
+      rewrite-rules:
+      - pattern: interface{}
+        replacement: any
+    goimports:
+      local-prefixes:
+      - github.com/DKhorkov/calculator
+    gci:
+      sections:
+      - standard
+      - default
+      - prefix(github.com/DKhorkov/calculator)
+  exclusions:
+    generated: strict

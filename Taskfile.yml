@@ -1,0 +1,18 @@
+version: '3'
+
+tasks:
+  tests:
+    desc: "Запускает тесты с детектором гонок и сохраняет отчёт о покрытии в coverage."
+    aliases:
+      - test
+    cmds:
+      - mkdir -p coverage
+      - GOTOOLCHAIN=go1.26.2 go test -v -race -shuffle=on -coverprofile=coverage/coverage.out -coverpkg=./cmd,./internal/... ./...
+      - GOTOOLCHAIN=go1.26.2 go tool cover -html=coverage/coverage.out -o=coverage/coverage.html
+
+  linters:
+    desc: "Запускает линтеры без изменения исходников."
+    aliases:
+      - lint
+    cmds:
+      - GOTOOLCHAIN=go1.26.2 golangci-lint run -v

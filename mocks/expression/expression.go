@@ -41,34 +41,6 @@ func (m *MockExpression[T]) EXPECT() *MockExpressionMockRecorder[T] {
 	return m.recorder
 }
 
-// A mocks base method.
-func (m *MockExpression[T]) A() contracts.Expression[T] {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "A")
-	ret0, _ := ret[0].(contracts.Expression[T])
-	return ret0
-}
-
-// A indicates an expected call of A.
-func (mr *MockExpressionMockRecorder[T]) A() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "A", reflect.TypeOf((*MockExpression[T])(nil).A))
-}
-
-// B mocks base method.
-func (m *MockExpression[T]) B() contracts.Expression[T] {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "B")
-	ret0, _ := ret[0].(contracts.Expression[T])
-	return ret0
-}
-
-// B indicates an expected call of B.
-func (mr *MockExpressionMockRecorder[T]) B() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "B", reflect.TypeOf((*MockExpression[T])(nil).B))
-}
-
 // Evaluate mocks base method.
 func (m *MockExpression[T]) Evaluate(command contracts.Command[T]) {
 	m.ctrl.T.Helper()
@@ -95,6 +67,20 @@ func (mr *MockExpressionMockRecorder[T]) IsOperand() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsOperand", reflect.TypeOf((*MockExpression[T])(nil).IsOperand))
 }
 
+// Left mocks base method.
+func (m *MockExpression[T]) Left() contracts.Expression[T] {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Left")
+	ret0, _ := ret[0].(contracts.Expression[T])
+	return ret0
+}
+
+// Left indicates an expected call of Left.
+func (mr *MockExpressionMockRecorder[T]) Left() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Left", reflect.TypeOf((*MockExpression[T])(nil).Left))
+}
+
 // Operator mocks base method.
 func (m *MockExpression[T]) Operator() operators.Operator {
 	m.ctrl.T.Helper()
@@ -107,6 +93,20 @@ func (m *MockExpression[T]) Operator() operators.Operator {
 func (mr *MockExpressionMockRecorder[T]) Operator() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Operator", reflect.TypeOf((*MockExpression[T])(nil).Operator))
+}
+
+// Right mocks base method.
+func (m *MockExpression[T]) Right() contracts.Expression[T] {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Right")
+	ret0, _ := ret[0].(contracts.Expression[T])
+	return ret0
+}
+
+// Right indicates an expected call of Right.
+func (mr *MockExpressionMockRecorder[T]) Right() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Right", reflect.TypeOf((*MockExpression[T])(nil).Right))
 }
 
 // Value mocks base method.

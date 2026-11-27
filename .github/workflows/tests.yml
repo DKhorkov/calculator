@@ -1,0 +1,23 @@
+name: Tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    name: Tests
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Taskfile
+        run: go install github.com/go-task/task/v3/cmd/task@v3.50.0
+      - name: Install dependencies
+        run: go mod download
+      - name: Run tests
+        run: task tests

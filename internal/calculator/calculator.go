@@ -27,7 +27,7 @@ func New[T contracts.Number](
 //
 // Если же выражение уже является операндом (например, "3 + 2"), то калькулятор вычислит его и вернет результат.
 //
-// В случае, если выражениея являтся сложным и содержит подвыражения, калькулятор будет рекурсивно вычислять значения
+// В случае, если выражение является сложным и содержит подвыражения, калькулятор будет рекурсивно вычислять значения
 // подвыражений и схлопывать их с двух сторон бинарного дерева снизу вверх, пока текущее выражение не станет операндом,
 // который можно вычислить для получения результата.
 func (c *Calculator[T]) Execute(expression string) (T, error) {
@@ -37,14 +37,14 @@ func (c *Calculator[T]) Execute(expression string) (T, error) {
 	}
 
 	for !exp.IsOperand() {
-		a := exp.A()
-		if a.IsOperand() {
-			a.Evaluate(c.commands[a.Operator()])
+		left := exp.Left()
+		if left.IsOperand() {
+			left.Evaluate(c.commands[left.Operator()])
 		}
 
-		b := exp.A()
-		if b.IsOperand() {
-			b.Evaluate(c.commands[b.Operator()])
+		right := exp.Right()
+		if right.IsOperand() {
+			right.Evaluate(c.commands[right.Operator()])
 		}
 	}
 
@@ -53,5 +53,6 @@ func (c *Calculator[T]) Execute(expression string) (T, error) {
 	}
 
 	exp.Evaluate(c.commands[exp.Operator()])
+
 	return *exp.Value(), nil
 }

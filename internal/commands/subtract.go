@@ -4,7 +4,7 @@ import "github.com/DKhorkov/calculator/internal/contracts"
 
 type Subtract[T contracts.Number] struct{}
 
-func (Subtract[T]) Do(a T, b T) T {
+func (Subtract[T]) Do(a, b T) T {
 	return a - b
 }
 

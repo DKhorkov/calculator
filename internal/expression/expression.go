@@ -3,75 +3,87 @@ package expression
 import (
 	"github.com/DKhorkov/calculator/internal/contracts"
 	"github.com/DKhorkov/calculator/internal/operators"
-	"github.com/DKhorkov/libs/pointers"
 )
 
 // Expression - выражение, которое может содержать подвыражения. Например: 4 + 3 * (5 - 1).
 type Expression[T contracts.Number] struct {
 	value    *T
-	a        contracts.Expression[T]
-	b        contracts.Expression[T]
+	left     contracts.Expression[T]
+	right    contracts.Expression[T]
 	operator operators.Operator
 }
 
+// New создаёт числовой лист или узел операции с дочерними выражениями.
 func New[T contracts.Number](
-	a, b contracts.Expression[T],
+	left, right contracts.Expression[T],
 	operator operators.Operator,
 	value *T,
 ) *Expression[T] {
 	return &Expression[T]{
-		a:        a,
-		b:        b,
+		left:     left,
+		right:    right,
 		operator: operator,
 		value:    value,
 	}
 }
 
-func (e *Expression[T]) A() contracts.Expression[T] {
+// Left находит готовое к вычислению подвыражение, начиная с левой ветви.
+func (e *Expression[T]) Left() contracts.Expression[T] {
 	if e.IsOperand() {
 		return e
 	}
 
-	return e.a.A()
+	if e.left.Value() == nil {
+		return e.left.Left()
+	}
+
+	return e.right.Left()
 }
 
-func (e *Expression[T]) B() contracts.Expression[T] {
+// Right находит готовое к вычислению подвыражение, начиная с правой ветви.
+func (e *Expression[T]) Right() contracts.Expression[T] {
 	if e.IsOperand() {
 		return e
 	}
 
-	return e.b.B()
+	if e.right.Value() == nil {
+		return e.right.Right()
+	}
+
+	return e.left.Right()
 }
 
+// Operator возвращает оператор выражения.
 func (e *Expression[T]) Operator() operators.Operator {
 	return e.operator
 }
 
-// Evaluate вполучает команду на основе оператора выражения, которую необходимо выполнить над двумя
-// членами выражения А и Б, если текущее выражение является операндом.
+// Evaluate вычисляет выражение, когда оба операнда известны, и сохраняет результат.
+// Числа и уже вычисленные выражения повторно не вычисляются.
 func (e *Expression[T]) Evaluate(command contracts.Command[T]) {
-	if !e.IsOperand() {
+	if e.value != nil || !e.IsOperand() {
 		return
 	}
 
-	result := command.Do(*e.a.Value(), *e.b.Value())
-	e.value = pointers.New[T](result)
+	result := command.Do(*e.left.Value(), *e.right.Value())
+	e.value = new(result)
 }
 
-// IsOperand определеяет, является ли выражение операндом. То есть, что А и/или Б не являются
-// подвыражениями, а содержат значение.
+// IsOperand определяет, известны ли значения обоих операндов выражения.
+// Числовой лист также считается готовым операндом.
 func (e *Expression[T]) IsOperand() bool {
-	if e.a != nil && e.a.Value() == nil {
+	if e.left != nil && e.left.Value() == nil {
 		return false
 	}
 
-	if e.b != nil && e.b.Value() == nil {
+	if e.right != nil && e.right.Value() == nil {
 		return false
 	}
 
 	return true
 }
 
+// Value возвращает значение числа или результат вычисления; nil означает неизвестное значение.
 func (e *Expression[T]) Value() *T {
 	return e.value
 }

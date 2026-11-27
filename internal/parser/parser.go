@@ -1,68 +1,187 @@
 package parser
 
 import (
+	"fmt"
+	"sort"
+	"strings"
+	"unicode"
+
 	"github.com/DKhorkov/calculator/internal/contracts"
-	"github.com/DKhorkov/calculator/internal/expression"
 	"github.com/DKhorkov/calculator/internal/operators"
-	"github.com/DKhorkov/libs/pointers"
 )
 
+const (
+	sumPrecedence     = 10
+	productPrecedence = 20
+)
+
+// operatorInfo задаёт приоритет и направление группировки бинарного оператора.
+type operatorInfo struct {
+	// precedence задаёт приоритет: чем больше значение, тем сильнее связь.
+	// Например, приоритет умножения выше сложения: 3 + 2 * 4 → 3 + (2 * 4).
+	precedence int
+
+	// rightAssociative задаёт группировку операторов одинакового приоритета.
+	// true группирует справа налево, false — слева направо.
+	//
+	// Примеры для будущего оператора возведения в степень (^):
+	//
+	//	true:  2 ^ 3 ^ 2 → 2 ^ (3 ^ 2) → 512.
+	//	false: 2 ^ 3 ^ 2 → (2 ^ 3) ^ 2 → 64.
+	//
+	// Для вычитания используется левая ассоциативность:
+	//
+	//	false: 8 - 3 - 2 → (8 - 3) - 2 → 3.
+	rightAssociative bool
+}
+
+// Parser строит дерево выражения без вычисления его значения.
+// После создания настройки не меняются, поэтому Parse можно вызывать параллельно.
 type Parser[T contracts.Number] struct {
+	operators map[operators.Operator]operatorInfo
+	symbols   []string
 }
 
-func New[T contracts.Number]() *Parser[T] {
-	return &Parser[T]{}
+// New создаёт парсер для операторов из переданной карты команд.
+// Ошибки в обозначениях операторов возвращаются сразу при создании.
+func New[T contracts.Number](
+	commands map[operators.Operator]contracts.Command[T],
+) (*Parser[T], error) {
+	definitions := map[operators.Operator]operatorInfo{
+		operators.Add:      {precedence: sumPrecedence, rightAssociative: false},
+		operators.Subtract: {precedence: sumPrecedence, rightAssociative: false},
+		operators.Multiply: {precedence: productPrecedence, rightAssociative: false},
+		operators.Divide:   {precedence: productPrecedence, rightAssociative: false},
+	}
+
+	p := &Parser[T]{
+		operators: make(map[operators.Operator]operatorInfo, len(commands)),
+		symbols:   make([]string, 0, len(commands)),
+	}
+
+	for op := range commands {
+		if op == "" {
+			return nil, fmt.Errorf("%w: empty symbol", ErrInvalidOperator)
+		}
+
+		for _, r := range op {
+			if unicode.IsSpace(r) || r >= '0' && r <= '9' || r == '(' || r == ')' {
+				return nil, fmt.Errorf("%w: %q", ErrInvalidOperator, op)
+			}
+		}
+
+		p.operators[op] = definitions[op]
+		p.symbols = append(p.symbols, string(op))
+	}
+
+	// Сначала ищем длинные операторы: например, "**" раньше "*".
+	sort.Slice(p.symbols, func(i, j int) bool {
+		if len(p.symbols[i]) == len(p.symbols[j]) {
+			return p.symbols[i] < p.symbols[j]
+		}
+
+		return len(p.symbols[i]) > len(p.symbols[j])
+	})
+
+	return p, nil
 }
 
-func (p *Parser[T]) Parse(exp string) (contracts.Expression[T], error) {
-	return expression.New[T](
-		expression.New[T](
-			expression.New[T](
-				nil,
-				nil,
-				operators.Add,
-				pointers.New[T](1),
-			),
-			expression.New[T](
-				nil,
-				nil,
-				operators.Add,
-				pointers.New[T](5),
-			),
-			operators.Add,
-			nil,
-		),
-		expression.New[T](
-			nil,
-			nil,
-			operators.Add,
-			pointers.New[T](4),
-		),
-		operators.Add,
-		nil,
-	), nil
+// Parse проверяет строку, удаляет пробельные символы и строит доменное выражение.
+func (p *Parser[T]) Parse(input string) (contracts.Expression[T], error) {
+	// Проверяем всю строку до удаления пробелов и синтаксического разбора.
+	for offset, r := range input {
+		if unicode.IsSpace(r) || r >= '0' && r <= '9' || r == '(' || r == ')' {
+			continue
+		}
 
-	//return expression.New[T](
-	//	nil,
-	//	nil,
-	//	operators.Add,
-	//	pointers.New[T](4),
-	//), nil
+		allowed := false
 
-	//return expression.New[T](
-	//	expression.New[T](
-	//		nil,
-	//		nil,
-	//		operators.Add,
-	//		pointers.New[T](5),
-	//	),
-	//	expression.New[T](
-	//		nil,
-	//		nil,
-	//		operators.Add,
-	//		pointers.New[T](4),
-	//	),
-	//	operators.Multiply,
-	//	nil,
-	//), nil
+		for _, symbol := range p.symbols {
+			if strings.ContainsRune(symbol, r) {
+				allowed = true
+
+				break
+			}
+		}
+
+		if !allowed {
+			return nil, fmt.Errorf("%w: %q at byte %d", ErrInvalidCharacter, r, offset)
+		}
+	}
+
+	input = strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			return -1
+		}
+
+		return r
+	}, input)
+
+	tokens, err := p.tokenize(input)
+	if err != nil {
+		return nil, err
+	}
+
+	state := prattParser[T]{parser: p, tokens: tokens, index: 0}
+
+	result, err := state.parseExpression(0)
+	if err != nil {
+		return nil, err
+	}
+
+	if token := state.current(); token.kind != tokenEOF {
+		return nil, fmt.Errorf(
+			"%w: unexpected token %q at byte %d",
+			ErrInvalidExpression,
+			token.text,
+			token.offset,
+		)
+	}
+
+	return result, nil
+}
+
+// tokenize разбивает строку без пробелов на числа, операторы и скобки.
+func (p *Parser[T]) tokenize(input string) ([]token, error) {
+	var tokens []token
+
+	for offset := 0; offset < len(input); {
+		start := offset
+		kind := tokenOperator
+
+		switch c := input[offset]; {
+		case c >= '0' && c <= '9':
+			kind = tokenNumber
+
+			for offset < len(input) && input[offset] >= '0' && input[offset] <= '9' {
+				offset++
+			}
+		case c == '(':
+			kind = tokenOpen
+			offset++
+		case c == ')':
+			kind = tokenClose
+			offset++
+		default:
+			for _, symbol := range p.symbols {
+				if strings.HasPrefix(input[offset:], symbol) {
+					offset += len(symbol)
+
+					break
+				}
+			}
+
+			if offset == start {
+				return nil, fmt.Errorf(
+					"%w: unknown operator at byte %d",
+					ErrInvalidExpression,
+					start,
+				)
+			}
+		}
+
+		tokens = append(tokens, token{kind: kind, text: input[start:offset], offset: start})
+	}
+
+	return append(tokens, token{kind: tokenEOF, text: "", offset: len(input)}), nil
 }

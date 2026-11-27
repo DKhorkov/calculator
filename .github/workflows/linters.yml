@@ -1,0 +1,23 @@
+name: Linters
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  linters:
+    name: golangci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Taskfile
+        run: go install github.com/go-task/task/v3/cmd/task@v3.50.0
+      - name: Install golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.13.2
+      - name: Run Linters
+        run: task linters
