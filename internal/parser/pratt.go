@@ -87,8 +87,10 @@ func (p *prattParser[T]) parsePrefix() (contracts.Expression[T], error) {
 
 		if p.current().kind != tokenClose {
 			return nil, fmt.Errorf(
-				"%w: expected ')' for '(' at byte %d",
+				"%w: expected %q for %q at byte %d",
 				ErrInvalidExpression,
+				closeParenthesis,
+				openParenthesis,
 				tok.offset,
 			)
 		}
@@ -100,7 +102,8 @@ func (p *prattParser[T]) parsePrefix() (contracts.Expression[T], error) {
 		return p.parseUnary(tok)
 	default:
 		return nil, fmt.Errorf(
-			"%w: expected a number, unary sign or '(' at byte %d, got %q", ErrInvalidExpression,
+			"%w: expected a number, unary sign or %q at byte %d, got %q", ErrInvalidExpression,
+			openParenthesis,
 			tok.offset,
 			tok.text,
 		)

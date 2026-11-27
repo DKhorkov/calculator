@@ -9,9 +9,13 @@ import (
 	"github.com/DKhorkov/calculator/internal/calculator"
 	"github.com/DKhorkov/calculator/internal/commands"
 	"github.com/DKhorkov/calculator/internal/parser"
+	"github.com/DKhorkov/calculator/internal/round"
 )
 
-const defaultDelimiter byte = '\n'
+const (
+	defaultDelimiter byte = '\n'
+	outputPrecision  int  = 3
+)
 
 func main() {
 	run(os.Stdin, os.Stdout, os.Stderr)
@@ -19,16 +23,16 @@ func main() {
 
 // run читает одно выражение и записывает результат или ошибку в переданные потоки.
 func run(input io.Reader, output, errorOutput io.Writer) {
-	commandsMap := commands.New[int]()
+	commandsMap := commands.New[float64]()
 
-	pars, err := parser.New[int](commandsMap)
+	pars, err := parser.New[float64](commandsMap)
 	if err != nil {
 		_, _ = fmt.Fprintf(errorOutput, "Error: %s\n", err)
 
 		return
 	}
 
-	calc := calculator.New[int](commandsMap, pars)
+	calc := calculator.New[float64](commandsMap, pars)
 	reader := bufio.NewReader(input)
 
 	_, _ = fmt.Fprint(output, "> ")
@@ -42,5 +46,5 @@ func run(input io.Reader, output, errorOutput io.Writer) {
 		return
 	}
 
-	_, _ = fmt.Fprintf(output, "Result: %d\n", res)
+	_, _ = fmt.Fprintf(output, "Result: %v\n", round.Float64(res, outputPrecision))
 }

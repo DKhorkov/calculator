@@ -176,3 +176,38 @@ func TestExecuteFloatAndUnsigned(t *testing.T) {
 		t.Fatalf("unsigned negation = (%v, %v), want 255", got, err)
 	}
 }
+
+func TestExecuteDecimalExpressions(t *testing.T) {
+	t.Parallel()
+
+	available := commands.New[float64]()
+
+	pars, err := parser.New[float64](available)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	calc := calculator.New[float64](available, pars)
+
+	for _, tt := range []struct {
+		input string
+		want  float64
+	}{
+		{input: "1.5+2.25", want: 3.75},
+		{input: "1.5+2.25*4", want: 10.5},
+		{input: "(1.5+2.5)/.5", want: 8},
+		{input: "-(1.5+.25)*2", want: -3.5},
+		{input: "5./2.", want: 2.5},
+		{input: ".5*-.25", want: -0.125},
+		{input: "1.5--.25", want: 1.75},
+		{input: "1 . 2 5 + . 5", want: 1.75},
+	} {
+		t.Run(tt.input, func(t *testing.T) {
+			t.Parallel()
+
+			if got, err := calc.Execute(tt.input); err != nil || got != tt.want {
+				t.Errorf("Execute(%q) = (%v, %v), want %v", tt.input, got, err, tt.want)
+			}
+		})
+	}
+}

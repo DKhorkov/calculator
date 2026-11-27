@@ -1,7 +1,9 @@
 package parser
 
 import (
+	"errors"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -180,7 +182,10 @@ func TestParseNumberTypes(t *testing.T) {
 func assertNumberError[T contracts.Number](t *testing.T, input string) {
 	t.Helper()
 
-	if got, err := newTestParser[T](t).Parse(input); err == nil || got != nil {
+	if got, err := newTestParser[T](
+		t,
+	).Parse(input); got != nil ||
+		!errors.Is(err, strconv.ErrRange) {
 		t.Errorf("Parse(%q) = (%v, %v), want (nil, overflow error)", input, got, err)
 	}
 }

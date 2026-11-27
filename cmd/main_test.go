@@ -16,7 +16,13 @@ func TestMainValidInput(t *testing.T) {
 		{"42\n", "> Result: 42\n"},
 		{"(3 + 2) * (2 - (4 * 3))\n", "> Result: -50\n"},
 		{"-(3+2)\n", "> Result: -5\n"},
-		{"7/2", "> Result: 3\n"},
+		{"7/2", "> Result: 3.5\n"},
+		{"1.5+2.25\n", "> Result: 3.75\n"},
+		{"(-1.5 - 2.5 - -10.3) * 3\n", "> Result: 18.9\n"},
+		{"1/3\n", "> Result: 0.333\n"},
+		{"1.23456\n", "> Result: 1.235\n"},
+		{"-1.23456\n", "> Result: -1.235\n"},
+		{"-0.0004\n", "> Result: 0\n"},
 	} {
 		t.Run(tt.input, func(t *testing.T) {
 			t.Parallel()

@@ -13,6 +13,12 @@ import (
 const (
 	sumPrecedence     = 10
 	productPrecedence = 20
+
+	firstDigit       = '0'
+	lastDigit        = '9'
+	decimalPoint     = '.'
+	openParenthesis  = '('
+	closeParenthesis = ')'
 )
 
 // operatorInfo задаёт приоритет и направление группировки бинарного оператора.
@@ -65,7 +71,9 @@ func New[T contracts.Number](
 		}
 
 		for _, r := range op {
-			if unicode.IsSpace(r) || r >= '0' && r <= '9' || r == '(' || r == ')' {
+			if unicode.IsSpace(r) || r >= firstDigit && r <= lastDigit || r == decimalPoint ||
+				r == openParenthesis ||
+				r == closeParenthesis {
 				return nil, fmt.Errorf("%w: %q", ErrInvalidOperator, op)
 			}
 		}
@@ -90,7 +98,9 @@ func New[T contracts.Number](
 func (p *Parser[T]) Parse(input string) (contracts.Expression[T], error) {
 	// Проверяем всю строку до удаления пробелов и синтаксического разбора.
 	for offset, r := range input {
-		if unicode.IsSpace(r) || r >= '0' && r <= '9' || r == '(' || r == ')' {
+		if unicode.IsSpace(r) || r >= firstDigit && r <= lastDigit || r == decimalPoint ||
+			r == openParenthesis ||
+			r == closeParenthesis {
 			continue
 		}
 
@@ -150,16 +160,17 @@ func (p *Parser[T]) tokenize(input string) ([]token, error) {
 		kind := tokenOperator
 
 		switch c := input[offset]; {
-		case c >= '0' && c <= '9':
+		case c >= firstDigit && c <= lastDigit || c == decimalPoint:
 			kind = tokenNumber
 
-			for offset < len(input) && input[offset] >= '0' && input[offset] <= '9' {
+			// Формат литерала и допустимость дроби для T проверяет parseNumber.
+			for offset < len(input) && (input[offset] >= firstDigit && input[offset] <= lastDigit || input[offset] == decimalPoint) {
 				offset++
 			}
-		case c == '(':
+		case c == openParenthesis:
 			kind = tokenOpen
 			offset++
-		case c == ')':
+		case c == closeParenthesis:
 			kind = tokenClose
 			offset++
 		default:
